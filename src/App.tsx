@@ -476,8 +476,6 @@ function RequestDetail({
   const [status, setStatus] = useState<Status>('new'),
     [priority, setPriority] = useState<Priority>('normal'),
     [assigned, setAssigned] = useState(''),
-    [priority, setPriority] = useState(''),
-    [due, setDue] = useState(''),
     [dueDate, setDueDate] = useState('');
   const [reply, setReply] = useState(''),
     [visibility, setVisibility] = useState<'public' | 'private'>('public');
@@ -835,6 +833,8 @@ function Workspace({
     [status, setStatus] = useState(''),
     [category, setCategory] = useState(''),
     [assigned, setAssigned] = useState(''),
+    [priority, setPriority] = useState(''),
+    [due, setDue] = useState(''),
     [pageNumber, setPageNumber] = useState(1),
     [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true),
