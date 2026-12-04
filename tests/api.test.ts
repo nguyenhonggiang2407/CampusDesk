@@ -440,7 +440,10 @@ test('queue target-date and priority filters preserve ownership and exclude clos
   const query = '/tickets?due=overdue&priority=high&search=Library%20Wi-Fi';
   const mine = await student.request(query);
   assert.equal(mine.status, 200);
-  assert.deepEqual((mine.value as TicketPage).tickets.map((ticket) => ticket.id), [first.value.id]);
+  assert.deepEqual(
+    (mine.value as TicketPage).tickets.map((ticket) => ticket.id),
+    [first.value.id],
+  );
   const all = await staff.request(query);
   assert.equal(all.status, 200);
   assert.deepEqual(
