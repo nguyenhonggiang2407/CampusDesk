@@ -428,17 +428,17 @@ test(
     await f.page.goto(base);
     const queue = f.page.locator('.queue-card');
     await queue.getByLabel('Search requests').fill(title);
-    await queue.getByLabel('Priority filter').selectOption('high');
-    await queue.getByLabel('Target date').selectOption('overdue');
+    await queue.getByRole('combobox', { name: /Priority filter/ }).selectOption('high');
+    await queue.getByRole('combobox', { name: /Target date/ }).selectOption('overdue');
     await expect(queue.getByRole('button', { name: new RegExp(title) })).toBeVisible();
-    await queue.getByLabel('Priority filter').selectOption('low');
+    await queue.getByRole('combobox', { name: /Priority filter/ }).selectOption('low');
     await expect(queue.getByText('No matching requests.')).toBeVisible();
     await queue.getByRole('button', { name: 'Clear priority filter' }).click();
     await expect(queue.getByRole('button', { name: new RegExp(title) })).toBeVisible();
     assert(await f.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await capture(f.page, 'queue-filters-mobile');
     await queue.getByRole('button', { name: 'Reset filters' }).click();
-    await expect(queue.getByLabel('Priority filter')).toHaveValue('');
-    await expect(queue.getByLabel('Target date')).toHaveValue('');
+    await expect(queue.getByRole('combobox', { name: /Priority filter/ })).toHaveValue('');
+    await expect(queue.getByRole('combobox', { name: /Target date/ })).toHaveValue('');
   },
 );
