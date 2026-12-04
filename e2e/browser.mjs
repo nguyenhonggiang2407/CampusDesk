@@ -406,3 +406,39 @@ test(
     );
   },
 );
+
+test(
+  'queue filters apply together, clear correctly and fit mobile',
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t, 'student', { viewport: { width: 390, height: 844 } });
+    const title = 'Triage fixture ' + randomUUID();
+    const response = await f.context.request.post(base + '/api/tickets', {
+      headers: f.headers,
+      data: {
+        title,
+        description: 'This is a fictional test request for the combined queue filters.',
+        category: 'it',
+        priority: 'high',
+      },
+    });
+    assert.equal(response.status(), 201);
+    const ticket = await response.json();
+    service.db.prepare('UPDATE tickets SET due_date=? WHERE id=?').run('2020-01-01', ticket.id);
+    await f.page.goto(base);
+    const queue = f.page.locator('.queue-card');
+    await queue.getByLabel('Search requests').fill(title);
+    await queue.getByLabel('Priority filter').selectOption('high');
+    await queue.getByLabel('Target date').selectOption('overdue');
+    await expect(queue.getByRole('button', { name: new RegExp(title) })).toBeVisible();
+    await queue.getByLabel('Priority filter').selectOption('low');
+    await expect(queue.getByText('No matching requests.')).toBeVisible();
+    await queue.getByRole('button', { name: 'Clear priority filter' }).click();
+    await expect(queue.getByRole('button', { name: new RegExp(title) })).toBeVisible();
+    assert(await f.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await capture(f.page, 'queue-filters-mobile');
+    await queue.getByRole('button', { name: 'Reset filters' }).click();
+    await expect(queue.getByLabel('Priority filter')).toHaveValue('');
+    await expect(queue.getByLabel('Target date')).toHaveValue('');
+  },
+);
