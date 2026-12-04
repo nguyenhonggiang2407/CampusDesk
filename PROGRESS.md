@@ -1,0 +1,3 @@
+# Progress — 2026-12-04
+
+Branch: feat/queue-triage-20261204. Baseline 289c9cd1083f1e380675d6834bc7b9be38ab9044. Concept reference: Trinhvhao/ticket-management-system (no verified reusable license); no source code copied. Added server-side target-date filter for open tickets using the same UTC date convention as summary; exposed priority and target-date UI filters with clear/reset and paging integration; added an API regression test for student ownership, staff visibility and closed exclusion. CSS wraps additional filters. Full build and CI pending; dedicated browser acceptance pending. No merge, deployment or credential change.

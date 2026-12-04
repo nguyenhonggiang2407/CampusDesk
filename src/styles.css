@@ -1062,11 +1062,12 @@ textarea:focus-visible {
 }
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 0 25px 23px;
 }
 .filters > label {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
   font-size: 11px;
   font-weight: 600;
@@ -1074,7 +1075,7 @@ textarea:focus-visible {
   color: #5f704f;
 }
 .filters > label.search-box {
-  flex: 1.7;
+  flex: 1.7 1 230px;
 }
 .search-box > div {
   position: relative;

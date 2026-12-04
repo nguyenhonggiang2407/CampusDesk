@@ -324,6 +324,7 @@ export async function createApp(options: Options) {
         status: z.enum([...statuses, 'open']).optional(),
         category: z.enum(categories).optional(),
         priority: z.enum(priorities).optional(),
+        due: z.enum(['overdue', 'today']).optional(),
         assigned: z.enum(['mine', 'unassigned']).optional(),
       })
       .strict()
@@ -358,6 +359,11 @@ export async function createApp(options: Options) {
     if (q.priority) {
       clauses.push('t.priority=?');
       params.push(q.priority);
+    }
+    if (q.due) {
+      clauses.push("t.status NOT IN ('resolved','closed')");
+      clauses.push(q.due === 'overdue' ? 't.due_date < ?' : 't.due_date = ?');
+      params.push(day());
     }
     if (q.assigned === 'mine') {
       clauses.push('t.assigned_to=?');
