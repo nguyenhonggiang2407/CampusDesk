@@ -833,6 +833,8 @@ function Workspace({
     [status, setStatus] = useState(''),
     [category, setCategory] = useState(''),
     [assigned, setAssigned] = useState(''),
+    [priority, setPriority] = useState(''),
+    [due, setDue] = useState(''),
     [pageNumber, setPageNumber] = useState(1),
     [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true),
@@ -844,7 +846,7 @@ function Workspace({
   }, [search]);
   useEffect(() => {
     setPageNumber(1);
-  }, [debounced, status, category, assigned]);
+  }, [debounced, status, category, assigned, priority, due]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -854,6 +856,8 @@ function Workspace({
     if (status) query.set('status', status);
     if (category) query.set('category', category);
     if (assigned) query.set('assigned', assigned);
+    if (priority) query.set('priority', priority);
+    if (due) query.set('due', due);
     Promise.all([
       api<TicketPage>(`/tickets?${query}`, { signal: controller.signal }),
       api<Summary>('/summary', { signal: controller.signal }),
@@ -869,7 +873,7 @@ function Workspace({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [debounced, status, category, assigned, pageNumber, revision]);
+  }, [debounced, status, category, assigned, priority, due, pageNumber, revision]);
   useEffect(() => {
     if (staffView)
       api<StaffMember[]>('/staff')
@@ -886,6 +890,8 @@ function Workspace({
     setStatus('');
     setCategory('');
     setAssigned('');
+    setPriority('');
+    setDue('');
     setSearch('');
     setDebounced('');
     setPageNumber(1);
@@ -905,7 +911,7 @@ function Workspace({
       else setToast(errorText(error));
     }
   }
-  const hasFilters = !!(search || status || category || assigned);
+  const hasFilters = !!(search || status || category || assigned || priority || due);
   const metrics = [
     {
       label: 'Open requests',
@@ -1174,6 +1180,23 @@ function Workspace({
                       ))}
                     </select>
                   </label>
+                  <label>
+                    <span>Priority filter</span>
+                    <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+                      <option value="">All priorities</option>
+                      <option value="high">High</option>
+                      <option value="normal">Normal</option>
+                      <option value="low">Low</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Target date</span>
+                    <select value={due} onChange={(e) => setDue(e.target.value)}>
+                      <option value="">Any target date</option>
+                      <option value="overdue">Past target date</option>
+                      <option value="today">Due today</option>
+                    </select>
+                  </label>
                   {staffView && (
                     <label>
                       <span>Assignment</span>
@@ -1206,6 +1229,18 @@ function Workspace({
                         aria-label="Clear service area filter"
                       >
                         {categoryLabels[category as Category]}
+                        <X size={13} />
+                      </button>
+                    )}
+                    {priority && (
+                      <button onClick={() => setPriority('')} aria-label="Clear priority filter">
+                        Priority: {priority}
+                        <X size={13} />
+                      </button>
+                    )}
+                    {due && (
+                      <button onClick={() => setDue('')} aria-label="Clear target date filter">
+                        {due === 'overdue' ? 'Past target date' : 'Due today'}
                         <X size={13} />
                       </button>
                     )}

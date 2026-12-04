@@ -85,7 +85,8 @@ Các tài khoản này dùng để thử trên môi trường riêng.
 3. Phản hồi công khai được gửi về cho sinh viên; ghi chú nội bộ chỉ nhân viên đọc được.
 4. Nhân viên có thể mở lại yêu cầu đã đóng. Yêu cầu đang đóng không nhận thêm bình luận.
 
-Danh sách có tìm kiếm, bộ lọc và phân trang. Thay đổi từ một bản dữ liệu cũ sẽ bị từ chối
+Danh sách có tìm kiếm, bộ lọc và phân trang. Bộ lọc mức ưu tiên và hạn xử lý (quá hạn hoặc đến hạn hôm nay)
+áp dụng trên toàn bộ hàng đợi theo quyền truy cập, không chỉ trang hiện tại. Thay đổi từ một bản dữ liệu cũ sẽ bị từ chối
 bằng mã `409` để tránh ghi đè cập nhật của người khác.
 
 ## Kiểm tra và build
