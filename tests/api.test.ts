@@ -418,35 +418,45 @@ test('trusted staff provisioning creates a staff login and refuses to modify an 
 });
 
 test('queue filters preserve ownership and exclude closed requests', async (t) => {
-  const f = await fixture(t),
-    student = f.client(),
-    other = f.client(),
-    staff = f.client();
+  const f = await fixture(t);
+  const student = f.client();
+  const other = f.client();
+  const staff = f.client();
   await student.login();
   await other.login('other@campus.example.test');
   await staff.login('staff@campus.example.test');
-  const first = await student.request('/tickets', 'POST', { ...requestBody, priority: 'high' });
-  const second = await other.request('/tickets', 'POST', { ...requestBody, priority: 'high' });
-  const closed = await student.request('/tickets', 'POST', { ...requestBody, priority: 'high' });
+  const high = { ...requestBody, priority: 'high' };
+  const first = await student.request('/tickets', 'POST', high);
+  const second = await other.request('/tickets', 'POST', high);
+  const closed = await student.request('/tickets', 'POST', high);
   for (const created of [first, second, closed]) {
     assert.equal(created.status, 201);
-    const updated = await staff.request('/tickets/' + created.value.id, 'PATCH', {
+    const input = {
       version: created.value.version,
       dueDate: '2020-01-01',
       ...(created === closed ? { status: 'closed' } : {}),
-    });
+    };
+    const updated = await staff.request('/tickets/' + created.value.id, 'PATCH', input);
     assert.equal(updated.status, 200);
   }
   const query = '/tickets?due=overdue&priority=high&search=Library%20Wi-Fi';
   const mine = await student.request(query);
   assert.equal(mine.status, 200);
-  assert.deepEqual((mine.value as TicketPage).tickets.map((ticket) => ticket.id), [first.value.id]);
+  const mineIds = (mine.value as TicketPage).tickets.map((ticket) => ticket.id);
+  assert.deepEqual(mineIds, [first.value.id]);
   const all = await staff.request(query);
   assert.equal(all.status, 200);
-  assert.deepEqual(
-    new Set((all.value as TicketPage).tickets.map((ticket) => ticket.id)),
-    new Set([first.value.id, second.value.id]),
-  );
+  const allIds = (all.value as TicketPage).tickets.map((ticket) => ticket.id);
+  assert.deepEqual(new Set(allIds), new Set([first.value.id, second.value.id]));
   assert.equal((await student.request('/tickets?due=unknown')).status, 400);
   assert.equal((await student.request('/tickets?due=overdue&assigned=mine')).status, 403);
+  const today = new Date().toISOString().slice(0, 10);
+  const current = await staff.request('/tickets/' + first.value.id);
+  const patch = { version: current.value.version, dueDate: today };
+  const changed = await staff.request('/tickets/' + first.value.id, 'PATCH', patch);
+  assert.equal(changed.status, 200);
+  const due = await student.request('/tickets?due=today&search=Library%20Wi-Fi');
+  assert.equal(due.status, 200);
+  const todayIds = (due.value as TicketPage).tickets.map((ticket) => ticket.id);
+  assert.deepEqual(todayIds, [first.value.id]);
 });
